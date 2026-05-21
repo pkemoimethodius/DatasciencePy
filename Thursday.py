@@ -61,3 +61,35 @@ picks = rng3.choice(colours, size=10, p=weights)
 print('Weighted picks:  ',picks)
 
 
+print('************************************************************************************************')
+print('************************************************************************************************')
+
+# SIMULATION
+#This is wher NumPy really shines.Instead of complex maths, 
+#we just run an experiment thousands of times and count the results
+
+rng4 = np.random.default_rng(seed=0)
+
+#simulation: 1 coin flips
+n = 100_000
+flips = rng4.integers(0, 2, size=n)  #0=Tails ,1=heads
+print(f'Heads: {flips.mean()*100: .2f}% (expect ~50%)')
+
+
+#  Simulation 2: Sum of two dice 
+rolls = 50_000
+d1 = rng4.integers(1, 7, size=rolls)
+d2 = rng4.integers(1, 7, size=rolls)
+totals = d1 + d2
+print(f'Sevens: {np.sum(totals==7)/rolls*100:.2f}%  (expect ~16.67%)')
+print(f'Most common sum: {np.bincount(totals).argmax()}')
+#  Simulation 3: Generate a realistic student dataset 
+n_students = 200
+math   = rng4.normal(loc=65, scale=12, size=n_students).clip(0, 100)
+english= rng4.normal(loc=70, scale=10, size=n_students).clip(0, 100)
+sci    = rng4.normal(loc=60, scale=15, size=n_students).clip(0, 100)
+# Stack into a (200, 3) dataset: each row is one student
+grades = np.column_stack([math, english, sci])
+print('Dataset shape:', grades.shape)   # (200, 3)
+print('Math mean:', grades[:, 0].mean().round(1))
+print('Top scorer overall:', grades.sum(axis=1).max().round(1))
